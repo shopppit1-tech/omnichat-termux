@@ -5,6 +5,7 @@ const STORAGE = {
   sessionKey: 'omnichat.sessionKey.v1',
 };
 const DEFAULT_URL = 'http://localhost:20128/v1';
+const START_COMMAND = 'OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest';
 const $ = (selector) => document.querySelector(selector);
 const ui = {
   history: $('#chatHistory'),
@@ -17,8 +18,8 @@ const ui = {
   input: $('#messageInput'),
   form: $('#composerForm'),
   send: $('#sendButton'),
-  model: $('#modelInput'),
-  modelOptions: $('#modelOptions'),
+  modelStatus: $('#modelStatus'),
+  copyStartCommand: $('#copyStartCommand'),
   dialog: $('#settingsDialog'),
   settingsForm: $('#settingsForm'),
   baseUrl: $('#baseUrlInput'),
@@ -44,9 +45,10 @@ function makeId() {
 let chats = readJson(STORAGE.chats, []);
 if (!Array.isArray(chats)) chats = [];
 chats = chats.filter((chat) => chat && typeof chat.id === 'string' && Array.isArray(chat.messages));
-let settings = readJson(STORAGE.settings, { baseUrl: DEFAULT_URL, model: '' });
+let settings = readJson(STORAGE.settings, { baseUrl: DEFAULT_URL });
 let activeChatId = null;
 let models = [];
+let selectedModel = '';
 let controller = null;
 let toastTimer = 0;
 
@@ -56,7 +58,7 @@ function saveChats() {
   catch { showToast('Penyimpanan browser penuh. Hapus sebagian riwayat chat.'); }
 }
 function saveSettings() {
-  settings = { baseUrl: normalizeBase(ui.baseUrl.value), model: ui.model.value.trim() };
+  settings = { baseUrl: normalizeBase(ui.baseUrl.value) };
   try { localStorage.setItem(STORAGE.settings, JSON.stringify(settings)); }
   catch { showToast('Pengaturan tidak dapat disimpan di browser.'); }
 }
@@ -79,14 +81,15 @@ function setApiKey(value, remember) {
   } catch { showToast('Browser tidak mengizinkan penyimpanan API key.'); }
 }
 function setConnection(state, label) {
-  const dotIds = ['#sidebarStatusDot', '#composerStatusDot'];
+  const dotIds = ['#sidebarStatusDot', '#composerStatusDot', '#modelStatusDot'];
   dotIds.forEach((selector) => {
     const dot = $(selector);
     dot.classList.toggle('connected', state === 'connected');
     dot.classList.toggle('error', state === 'error');
   });
   $('#sidebarStatusText').textContent = label;
-  $('#composerStatusText').textContent = state === 'connected' ? `Tersambung · ${label}` : state === 'error' ? label : 'Sambungkan OmniRoute untuk mulai';
+  ui.modelStatus.textContent = state === 'connecting' ? 'Menyambungkan…' : label;
+  $('#composerStatusText').textContent = state === 'connected' ? `Tersambung · ${label}` : state === 'error' ? label : 'Menghubungkan otomatis…';
 }
 function showToast(text) {
   ui.toast.textContent = text;
@@ -182,10 +185,10 @@ function createMessageElement(message, index) {
   const name = document.createElement('span');
   name.textContent = message.role === 'user' ? 'Anda' : 'OmniRoute';
   heading.append(name);
-  if (message.role === 'assistant' && settings.model) {
+  if (message.role === 'assistant' && selectedModel) {
     const model = document.createElement('span');
     model.className = 'message-model';
-    model.textContent = settings.model;
+    model.textContent = selectedModel;
     heading.append(model);
   }
   const content = document.createElement('div');
@@ -239,6 +242,8 @@ function authHeaders() {
 }
 async function fetchModels({ showError = true } = {}) {
   ui.settingsError.hidden = true;
+  selectedModel = '';
+  setConnection('connecting', 'Menyambungkan…');
   try {
     const response = await fetch(`${requireBase()}/models`, { headers: authHeaders() });
     if (!response.ok) {
@@ -247,20 +252,17 @@ async function fetchModels({ showError = true } = {}) {
     }
     const data = await response.json();
     const list = Array.isArray(data?.data) ? data.data : Array.isArray(data?.models) ? data.models : [];
-    models = list.map((item) => typeof item === 'string' ? item : item?.id || item?.name).filter(Boolean);
-    ui.modelOptions.replaceChildren();
-    models.forEach((id) => { const option = document.createElement('option'); option.value = id; ui.modelOptions.append(option); });
-    if (!settings.model && models.length) {
-      settings.model = models[0];
-      ui.model.value = settings.model;
-    }
+    models = list.map((item) => typeof item === 'string' ? item : item?.id || item?.name)
+      .filter((id) => typeof id === 'string').map((id) => id.trim()).filter(Boolean);
+    selectedModel = models[0] || '';
     saveSettings();
-    const statusText = models.length ? `${models.length} model${models.length === 1 ? '' : ''} tersedia` : 'Tersambung';
-    setConnection('connected', statusText);
-    if (showError) showToast(models.length ? `Tersambung · ${models.length} model tersedia.` : 'Tersambung, tetapi daftar model kosong. Anda dapat mengetik nama model.');
+    setConnection('connected', selectedModel ? `Otomatis · ${selectedModel}` : 'Server aktif · tanpa model');
+    if (showError) showToast(selectedModel ? `Tersambung. Model otomatis: ${selectedModel}.` : 'Server aktif, tetapi belum ada model. Aktifkan provider di dashboard OmniRoute.');
     return true;
   } catch (error) {
     const message = explainNetworkError(error);
+    models = [];
+    selectedModel = '';
     setConnection('error', 'Koneksi gagal');
     if (showError) ui.settingsError.textContent = message;
     ui.settingsError.hidden = !showError;
@@ -268,7 +270,7 @@ async function fetchModels({ showError = true } = {}) {
   }
 }
 function explainNetworkError(error) {
-  if (error?.name === 'TypeError') return 'Tidak dapat menjangkau API. Pastikan OmniRoute sedang berjalan di Termux. Jika ada pesan CORS, izinkan origin GitHub Pages aplikasi ini pada pengaturan Security → CORS OmniRoute.';
+  if (error?.name === 'TypeError') return 'Tidak dapat menjangkau API. Pastikan OmniRoute aktif di Termux. Jika pesannya CORS, izinkan origin https://shopppit1-tech.github.io pada Security → CORS Allowed Origins.';
   return error?.message || 'Koneksi gagal. Periksa URL server dan API key.';
 }
 async function testConnection() {
@@ -358,9 +360,11 @@ async function submitMessage(event) {
   if (controller) { controller.abort(); return; }
   const text = ui.input.value.trim();
   if (!text) return;
-  if (!settings.model.trim()) {
+  if (!selectedModel) {
     openSettings();
-    ui.settingsError.textContent = 'Sambungkan server, lalu pilih model yang tersedia atau masukkan nama model.';
+    ui.settingsError.textContent = models.length
+      ? 'OmniRoute belum mengembalikan model aktif. Aktifkan provider/model di dashboard OmniRoute; aplikasi akan memilihnya otomatis.'
+      : 'Koneksi otomatis belum tersedia. Pastikan Termux dan OmniRoute aktif, lalu periksa URL API, API key, atau pengaturan CORS.';
     ui.settingsError.hidden = false;
     return;
   }
@@ -379,7 +383,7 @@ async function submitMessage(event) {
       method: 'POST',
       headers: { ...authHeaders(), 'Content-Type': 'application/json' },
       signal: controller.signal,
-      body: JSON.stringify({ model: settings.model.trim(), messages: chat.messages.filter((message) => !message.streaming).map(({ role, content }) => ({ role, content })), stream: true }),
+      body: JSON.stringify({ model: selectedModel, messages: chat.messages.filter((message) => !message.streaming).map(({ role, content }) => ({ role, content })), stream: true }),
     });
     if (!response.ok) {
       const body = (await response.text()).slice(0, 500);
@@ -429,8 +433,14 @@ $('#topSettings').addEventListener('click', openSettings);
 $('#sidebarSettings').addEventListener('click', openSettings);
 ui.settingsForm.addEventListener('submit', saveAndConnect);
 ui.test.addEventListener('click', testConnection);
-ui.model.addEventListener('change', () => { settings.model = ui.model.value.trim(); saveSettings(); renderConversation(); });
-ui.model.addEventListener('keydown', (event) => { if (event.key === 'Enter') { settings.model = ui.model.value.trim(); saveSettings(); ui.model.blur(); } });
+ui.copyStartCommand.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(START_COMMAND);
+    showToast('Perintah aman disalin. Tempelkan di Termux lalu tekan Enter.');
+  } catch {
+    showToast('Clipboard tidak tersedia. Salin perintah yang ditampilkan secara manual.');
+  }
+});
 $('#suggestions').addEventListener('click', (event) => {
   const button = event.target.closest('[data-prompt]');
   if (!button) return;
@@ -438,12 +448,20 @@ $('#suggestions').addEventListener('click', (event) => {
   resizeInput();
   ui.input.focus();
 });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !selectedModel && !controller) fetchModels({ showError: false });
+});
 document.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); startNewChat(); }
   if (event.key === 'Escape' && ui.sidebar.classList.contains('open')) closeDrawer();
 });
 
 ui.baseUrl.value = settings.baseUrl || DEFAULT_URL;
-ui.model.value = settings.model || '';
-if (getApiKey()) setConnection('connected', 'Siap diuji');
 render();
+setConnection('connecting', 'Menyambungkan…');
+fetchModels({ showError: false });
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  }, { once: true });
+}

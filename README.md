@@ -1,32 +1,52 @@
 # OmniChat
 
-Antarmuka chat AI statis untuk OmniRoute. Aplikasi ini benar-benar menghubungkan browser ke API OmniRoute (`/v1/models` dan `/v1/chat/completions`) serta membaca balasan streaming. Tidak ada respons contoh, proxy, backend, atau database Manus.
+Antarmuka chat AI statis untuk OmniRoute di Termux. Aplikasi ini benar-benar memanggil `/v1/models` dan `/v1/chat/completions`, serta menampilkan balasan streaming. Tidak ada respons contoh, backend, proxy, atau database Manus. Model pertama yang dikembalikan API dipilih otomatis; pengguna tidak perlu memilih model.
 
-## Menjalankan OmniRoute di Termux
+## Pasang sebagai aplikasi
 
-Gunakan Termux dari F-Droid atau GitHub Releases. OmniRoute mensyaratkan Node.js versi `22.22.2` atau versi `24.x` sampai `26.x` menurut panduan upstream. Di Termux:
+Buka [OmniChat di GitHub Pages](https://shopppit1-tech.github.io/omnichat-termux/) lewat Chrome Android. Buka menu tiga titik Chrome, lalu pilih **Install app** atau **Tambahkan ke layar utama**. Setelah terpasang, buka OmniChat dari ikon di layar utama.
+
+PWA menyimpan halaman, JavaScript, CSS, manifest, dan ikon agar tampilan dapat dibuka kembali saat offline. Permintaan API OmniRoute tidak pernah masuk cache; untuk mengirim pesan, server dan provider AI tetap harus aktif.
+
+## Jalankan OmniRoute dengan aman di Termux
+
+OmniRoute dan Node.js harus terpasang terlebih dahulu. Di Termux, periksa versi Node dan jalankan server:
 
 ```sh
-pkg update && pkg upgrade
-pkg install nodejs python build-essential git
 node --version
-npx -y omniroute@latest
+OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest
 ```
 
-Dashboard/API OmniRoute secara default tersedia pada `http://localhost:20128`. Tambahkan provider di dashboard OmniRoute. Jika autentikasi API dipakai, buat API key pada menu **Endpoints**.
+Perintah tersebut membatasi server ke perangkat itu sendiri. Ini cocok untuk PWA yang dibuka di HP yang sama. Dashboard dan API OmniRoute secara default tersedia di `http://localhost:20128` dan `http://localhost:20128/v1`. Tambahkan provider di dashboard. Jika autentikasi API aktif, buat key di menu **Endpoints**.
 
-## Menghubungkan OmniChat
+Aplikasi memiliki tombol **Termux** untuk membuka aplikasi Termux. Tombol itu tidak dapat menjalankan perintah shell sendiri: PWA berjalan di browser dan tidak memiliki izin Android `RUN_COMMAND`. Di pengaturan OmniChat ada tombol **Salin perintah**. Setelah Termux terbuka, tempel perintah tersebut dan tekan Enter. Ketika kembali ke OmniChat, aplikasi akan mencoba tersambung lagi.
 
-Buka GitHub Pages OmniChat pada browser di HP yang juga menjalankan Termux, pilih ikon pengaturan, masukkan `http://localhost:20128/v1`, dan tempel API key bila server memerlukannya. Pilih **Tes koneksi** untuk membaca katalog model asli, lalu pilih model dan mulai chat. Key hanya dikirim sebagai bearer token ke server OmniRoute yang Anda tentukan.
+Jika OmniRoute saat ini sudah berjalan dengan pesan `OmniRoute is running!`, servernya aktif. Untuk mengganti proses yang sebelumnya mendengarkan di `0.0.0.0`, hentikan dengan `Ctrl+C` di Termux lalu jalankan perintah aman di atas. Ikat server ke `0.0.0.0` hanya bila memang perlu diakses perangkat lain; dalam hal itu, wajibkan API key dan batasi akses jaringan.
 
-Jika menggunakan nama domain GitHub Pages akun ini, origin situsnya `https://shopppit1-tech.github.io` (origin tidak menyertakan nama repo atau garis miring). Bila browser menampilkan error CORS, tambahkan origin yang persis itu melalui pengaturan **OmniRoute Dashboard → Security → CORS Allowed Origins**. Jangan memakai wildcard untuk server yang digunakan sehari-hari. Jika memakai fork atau repo dengan pemilik lain, ganti origin sesuai alamat Pages Anda.
+## Koneksi otomatis dan CORS
 
-`localhost` selalu menunjuk ke perangkat yang menjalankan browser. Untuk akses dari perangkat lain pada Wi-Fi yang sama, gunakan IP lokal HP (misalnya `http://192.168.x.x:20128/v1`) dan batasi akses jaringan dengan baik. Browser Android juga dapat meminta izin akses jaringan lokal atau membatasi HTTP dari situs HTTPS; jika diminta, izinkan akses hanya bila Anda memang mempercayai OmniChat dan mengakses server lokal milik Anda. Jangan mengekspos server OmniRoute ke internet tanpa memahami perlindungan autentikasi dan aksesnya.
+Saat aplikasi dibuka, OmniChat otomatis meminta daftar model dari `http://localhost:20128/v1/models` dan memakai model aktif pertama. Jika server mengembalikan daftar kosong, aktifkan provider/model di dashboard OmniRoute. Untuk mengubah URL atau menambahkan API key, buka ikon pengaturan. Pada HP yang sama, URL default-nya adalah `http://localhost:20128/v1`.
+
+Jika browser menampilkan error CORS, tambahkan origin persis `https://shopppit1-tech.github.io` melalui **OmniRoute Dashboard → Security → CORS Allowed Origins**. Origin tidak menyertakan nama repo atau garis miring. Jangan menggunakan wildcard untuk penggunaan rutin. Jika situs dibuka dari fork atau pemilik repo lain, ganti origin dengan origin Pages yang sesuai.
+
+`localhost` selalu mengarah ke perangkat yang membuka browser. Untuk mengakses dari perangkat lain di Wi-Fi, gunakan IP LAN HP hanya setelah mengaktifkan akses jaringan dengan sengaja, mengharuskan API key, dan membatasi siapa yang dapat mencapai server. Jangan membuka server tanpa autentikasi ke jaringan publik. Browser Android dapat meminta izin jaringan lokal atau membatasi HTTP dari halaman HTTPS; izinkan hanya jika Anda memang mempercayai koneksi lokal tersebut.
+
+## Catatan error `sharp`
+
+Jika log Termux menyebut `sharp` tidak tersedia untuk `android-arm64`, tetapi kemudian menampilkan `OmniRoute is running!`, server sudah berhasil berjalan. Peringatan `sharp` dapat membuat fitur gambar terganggu; itu tidak otomatis berarti chat teks gagal. Uji koneksi di OmniChat atau kirim pesan teks untuk memastikan endpoint API berfungsi.
 
 ## Privasi
 
-Riwayat percakapan dan preferensi tersimpan di `localStorage` browser. Secara default API key disimpan sementara di sesi browser; opsi “Ingat API key” menyimpannya di `localStorage` pada perangkat itu. Data tersebut tidak disinkronkan dan tidak pernah menjadi bagian dari repo atau dikirim ke GitHub Pages. Jangan aktifkan penyimpanan key pada perangkat bersama.
+Riwayat percakapan dan preferensi tersimpan di `localStorage` browser pada perangkat itu dan tidak disinkronkan antarperangkat atau akun. Secara default API key disimpan sementara dalam sesi browser; jika memilih **Ingat API key**, key disimpan lokal di browser. Key tidak masuk repo, GitHub Pages, atau server web. Jangan simpan key di perangkat bersama.
 
-## GitHub Pages
+## Build dan publikasi
 
-Workflow di `.github/workflows/pages.yml` membangun folder `dist/` dan deploy otomatis saat perubahan didorong ke `main`. Di pengaturan repository, pilih **Settings → Pages → Source: GitHub Actions** bila belum terpilih. Build statis dapat dijalankan lokal dengan `node scripts/build.mjs` dan preview dengan `node scripts/dev.mjs`.
+Workflow `.github/workflows/pages.yml` membangun folder `dist/` dan deploy otomatis saat perubahan didorong ke `main`. Di pengaturan repository, pilih **Settings → Pages → Source: GitHub Actions**. Build lokal: `npm run build`; preview: `npm run dev`.
+
+## Sumber teknis
+
+- [Panduan Termux OmniRoute upstream](https://github.com/opper-ai/provider-omniroute/blob/release/v3.8.51/docs/guides/TERMUX_GUIDE.md)
+- [Panduan CORS OmniRoute](https://github.com/cheaper-inference/OmniRoute/blob/release/v3.8.54/docs/security/CORS.md)
+- [Termux RUN_COMMAND Intent](https://github.com/termux/termux-app/wiki/RUN_COMMAND-Intent) menjelaskan izin Android dan `allow-external-apps` yang diperlukan untuk aplikasi native eksternal menjalankan perintah.
+- [Chrome Android Intents](https://developer.chrome.com/docs/android/intents) menjelaskan peluncuran aplikasi melalui Intent URI setelah interaksi pengguna.
+- [Android deep links](https://developer.android.com/training/app-links/create-deeplinks) menjelaskan pemetaan URI ke aplikasi Android.

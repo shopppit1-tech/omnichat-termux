@@ -1,31 +1,43 @@
 # Rencana OmniChat
 
 ## Tujuan dan arsitektur
-OmniChat adalah aplikasi chat AI responsif berbahasa Indonesia yang terasa familiar seperti antarmuka chat modern, tanpa meniru merek ChatGPT. Aplikasi disajikan sebagai situs statis agar dapat di-host di GitHub Pages. Tidak ada backend Manus, database, atau proxy yang menerima API key: browser berbicara langsung ke API OpenAI-compatible OmniRoute di Termux melalui endpoint yang dapat diatur, default `http://localhost:20128/v1`.
 
-Pengguna mengatur URL API dan API key lewat panel pengaturan. Kunci hanya disimpan di localStorage browser pada perangkat pengguna, tidak dimasukkan ke kode/repo atau server. Aplikasi memuat model dari `/models`, mengirim percakapan ke `/chat/completions` dengan streaming, dan menyimpan obrolan hanya secara lokal. Jika koneksi langsung terhalang kebijakan browser, panduan aplikasi menjelaskan pemeriksaan koneksi dan CORS/origin OmniRoute.
+OmniChat adalah aplikasi chat AI responsif berbahasa Indonesia yang terasa familiar seperti antarmuka chat modern, tanpa meniru merek ChatGPT. Aplikasi statis di-host di GitHub Pages. Tidak ada backend, database, atau proxy yang menerima API key: browser berbicara langsung ke API OpenAI-compatible OmniRoute di Termux, default `http://localhost:20128/v1`.
+
+Saat aplikasi dibuka, frontend mengambil `/models` secara otomatis dan menggunakan model valid pertama yang dikembalikan; tidak ada kontrol pemilihan model. Percakapan dikirim ke `/chat/completions` dengan streaming dan disimpan hanya secara lokal. Pengguna tetap dapat mengubah URL API atau memasukkan API key melalui pengaturan. Jika koneksi terhalang browser, panduan menjelaskan CORS, jaringan lokal, dan keamanan host.
+
+PWA menggunakan manifest dan service worker milik aplikasi. Manifest, ikon, halaman utama, CSS, dan JavaScript dapat dipasang/dimuat kembali dari app shell offline. Service worker hanya melayani berkas app shell same-origin; request API OmniRoute tidak di-cache atau diintersepsi. Respons AI tetap membutuhkan server OmniRoute dan provider yang aktif.
+
+Tombol **Buka Termux** memakai Android Intent URI dari tindakan pengguna untuk membuka aplikasi Termux. PWA tidak dapat mengeksekusi shell atau menyalakan server secara langsung karena tidak memiliki izin Android `RUN_COMMAND`; tombol salin memberi perintah aman untuk ditempel manual. Saat PWA kembali foreground, koneksi dicoba lagi.
 
 ## Struktur proyek
-- `index.html`: kerangka aplikasi dan metadata.
-- `src/main.js`: navigasi, koneksi API, daftar model, stream chat, serta localStorage.
+
+- `index.html`: kerangka aplikasi, metadata PWA, indikator status, dan tombol peluncur Termux.
+- `src/main.js`: navigasi, auto-connect, pemilihan model pertama, streaming, riwayat localStorage, clipboard, serta registrasi service worker.
 - `src/styles.css`: sistem visual responsif desktop dan Android.
-- `public/`: ikon, manifest rute, dan aset statis.
-- `scripts/dev.mjs`: server preview lokal tanpa backend produk.
+- `public/manifest.webmanifest`: metadata PWA dan rujukan ikon dengan path relatif agar cocok di subpath GitHub Pages.
+- `public/service-worker.js`: precache app shell tanpa menyimpan request API.
+- `public/icons/`: ikon PNG 192×192 dan 512×512 untuk instalasi PWA.
+- `public/`: juga memuat favicon SVG dan manifest rute.
+- `scripts/dev.mjs`: preview statis lokal, termasuk MIME type manifest.
 - `scripts/build.mjs`: salin berkas frontend menjadi `dist/` untuk GitHub Pages.
 - `.github/workflows/pages.yml`: build dan deploy otomatis ke GitHub Pages saat perubahan masuk ke `main`.
-- `README.md`: cara memasang OmniRoute di Termux, menghubungkan UI, dan catatan privasi/CORS.
+- `README.md`: instalasi PWA, cara menjalankan OmniRoute secara lokal, CORS, keamanan, privasi, dan referensi teknis.
 
 ## Desain
+
 Gaya yang dipilih: workspace percakapan minimal modern—sidebar riwayat yang ringkas di desktop, kanvas obrolan lega, serta warna netral hangat dengan aksen hijau kebiruan untuk status koneksi dan aksi utama. Identitas memakai wordmark dan ikon sederhana orisinal; UI mobile mengutamakan tombol mudah dijangkau dan drawer riwayat.
 
 Alternatif gaya: (1) terminal gelap beraksen neon (0,06); (2) editorial terang dengan panel lembut (0,04); (3) kartu glassmorphism warna-warni (0,03).
 
-Prinsip: hirarki percakapan jelas; koneksi dan model selalu terbaca; kontrol pengaturan tidak memenuhi layar; prioritas pada keterbacaan dan aksesibilitas; responsif untuk layar sempit.
-
-Palet bersifat netral dan tenang, dengan hijau lumut sebagai aksen khas OmniChat. Layout memisahkan navigasi riwayat dan satu kolom baca/tulis; di mobile panel navigasi menjadi drawer. Motif khas: wordmark OmniChat, titik status koneksi, dan gelembung pesan yang hemat dekorasi. Interaksi cepat dan langsung, dengan status memuat/mengirim yang nyata serta penghentian streaming. Animasi hanya transisi drawer dan status pendek, tanpa gerak dekoratif terus-menerus. Tipografi memakai system sans-serif agar cepat dimuat; ukuran pesan dan kontrol memiliki kontras/target sentuh yang nyaman. Suara merek: sederhana, ramah, transparan; contoh: “Sambungkan OmniRoute untuk mulai.” dan “Kunci API disimpan hanya di browser ini.” Brand essence: ruang chat ringan untuk OmniRoute di HP; jelas, privat, praktis.
+Prinsip: hirarki percakapan jelas; status auto-connect mudah dibaca; tidak membebani pengguna dengan pilihan model; pengaturan koneksi tidak memenuhi layar; responsif dan mudah diakses. Palet netral dan tenang dengan hijau lumut sebagai aksen khas. Layout memisahkan navigasi riwayat dan satu kolom baca/tulis; di mobile panel navigasi menjadi drawer. Motif khas: wordmark OmniChat, titik status koneksi, dan komponen pesan sederhana. Interaksi cepat dan langsung, dengan status memuat/mengirim yang nyata serta penghentian streaming. Animasi terbatas pada transisi drawer dan status pendek. Tipografi sistem menjaga pemuatan ringan. Suara merek sederhana dan ramah; contoh: “Saya sedang menyambungkan OmniRoute.” dan “Model aktif dipilih otomatis.” Brand essence: ruang chat ringan untuk OmniRoute di HP; jelas, privat, praktis.
 
 ## Batasan dan perilaku penting
-- Semua pemanggilan provider melewati OmniRoute milik pengguna; pengguna perlu menambahkan provider dan API key OmniRoute yang sesuai.
-- Riwayat chat dan preferensi tersimpan lokal di browser, bukan tersinkron antarperangkat.
-- Repo publik hanya memuat kode frontend, workflow Pages, serta panduan; tidak ada API key pengguna.
-- GitHub Pages menyajikan HTTPS. Browser/Android dapat menerapkan aturan CORS dan akses jaringan lokal; URL `localhost` bermakna perangkat tempat browser berjalan. Akses dari perangkat lain membutuhkan alamat LAN HP dan konfigurasi OmniRoute yang aman.
+
+- Semua pemanggilan provider melewati OmniRoute milik pengguna; provider/model harus tersedia di dashboard OmniRoute.
+- Riwayat dan preferensi tersimpan lokal pada browser perangkat, bukan tersinkron antarakun/perangkat.
+- Repo publik hanya memuat kode frontend, workflow Pages, aset PWA, serta panduan; tidak ada API key pengguna.
+- GitHub Pages menyajikan HTTPS. Browser menerapkan CORS dan kebijakan akses jaringan lokal; URL `localhost` bermakna perangkat tempat browser berjalan.
+- Untuk PWA di perangkat yang sama, jalankan OmniRoute dengan host `127.0.0.1`. Jangan expose server tanpa API key; akses LAN memerlukan autentikasi dan pembatasan jaringan.
+- PWA dapat meluncurkan aplikasi Termux melalui Intent setelah sentuhan pengguna, tetapi tidak dapat menjalankan perintah shell atau menyalakan server. Pengguna menempel perintah startup secara manual.
+- Service worker tidak pernah cache atau mengintersepsi permintaan API; fitur AI tidak berfungsi offline meski UI dapat terbuka.

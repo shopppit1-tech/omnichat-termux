@@ -4,9 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f7f8f6" />
-    <meta name="description" content="Antarmuka chat ringan untuk OmniRoute yang berjalan di Termux." />
+    <meta name="description" content="Chat AI OmniRoute yang berjalan di Termux, dapat dipasang sebagai aplikasi dan tersambung otomatis." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="OmniChat" />
     <title>OmniChat — Chat AI pribadi</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
     <link rel="stylesheet" href="./src/styles.css" />
     <script type="module" src="./src/main.js"></script>
   </head>
@@ -56,12 +61,14 @@
           <div class="mobile-brand">omni<span>chat</span></div>
           <div class="topbar-title" id="conversationTitle">Chat baru</div>
           <div class="topbar-actions">
-            <div class="model-wrap">
-              <span class="model-caption">MODEL</span>
-              <input id="modelInput" class="model-input" list="modelOptions" placeholder="Pilih model" autocomplete="off" aria-label="Pilih model" />
-              <datalist id="modelOptions"></datalist>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
+            <div class="model-wrap" role="status" aria-live="polite" title="Model dipilih otomatis dari OmniRoute">
+              <span class="status-dot" id="modelStatusDot" aria-hidden="true"></span>
+              <span class="model-status" id="modelStatus">Menyambungkan…</span>
             </div>
+            <a class="termux-button" href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.termux;S.browser_fallback_url=https%3A%2F%2Ftermux.dev%2Fen%2F;end" aria-label="Buka aplikasi Termux" title="Buka aplikasi Termux">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 6 7-6 7M13 19h7" /></svg>
+              <span>Termux</span>
+            </a>
             <button class="icon-button top-settings" id="topSettings" title="Pengaturan koneksi" aria-label="Pengaturan koneksi">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19.4 15a1.8 1.8 0 0 0 .9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0-.9-3l-.1-.1a1.8 1.8 0 1 0-2.5-2.5l-.1.1a1.8 1.8 0 0 1-3-.9v-.2a1.8 1.8 0 1 0-3.6 0V4a1.8 1.8 0 0 1-3 .9l-.1-.1a1.8 1.8 0 1 0-2.5 2.5l.1.1a1.8 1.8 0 0 1-.9 3h-.2a1.8 1.8 0 1 0 0 3.6h.2a1.8 1.8 0 0 1 .9 3l-.1.1a1.8 1.8 0 1 0 2.5 2.5l.1-.1a1.8 1.8 0 0 1 3 .9v.2a1.8 1.8 0 1 0 3.6 0v-.2a1.8 1.8 0 0 1 3-.9l.1.1a1.8 1.8 0 1 0 2.5-2.5Z"/></svg>
             </button>
@@ -73,7 +80,7 @@
             <div class="welcome-mark" aria-hidden="true"><span></span><span></span><span></span></div>
             <p class="eyebrow">RUANG CHAT ANDA</p>
             <h1>Apa yang ingin<br class="mobile-break" /> Anda bahas?</h1>
-            <p class="welcome-subtitle">Hubungkan OmniRoute di Termux, lalu mulai percakapan dengan model pilihan Anda.</p>
+            <p class="welcome-subtitle">Saat OmniRoute berjalan di Termux, aplikasi akan tersambung otomatis dan memilih model aktif untuk Anda.</p>
             <div class="suggestions" id="suggestions">
               <button class="suggestion" data-prompt="Jelaskan topik ini dengan bahasa sederhana."><span class="suggestion-icon">✳</span><span>Jelaskan dengan sederhana</span><span class="suggestion-arrow">↗</span></button>
               <button class="suggestion" data-prompt="Bantu saya membuat rencana langkah demi langkah."><span class="suggestion-icon">↗</span><span>Buat rencana langkah demi langkah</span><span class="suggestion-arrow">↗</span></button>
@@ -107,7 +114,7 @@
         <span class="settings-mark" aria-hidden="true"><span></span><span></span><span></span></span>
         <div><p class="eyebrow">KONEKSI LOKAL</p><h2 id="settingsTitle">Pengaturan OmniRoute</h2></div>
       </div>
-      <p class="settings-intro">Sambungkan aplikasi ini ke server OmniRoute yang berjalan di Termux. Koneksi berlangsung langsung dari browser ke HP Anda.</p>
+      <p class="settings-intro">Aplikasi mencoba tersambung otomatis ke OmniRoute di Termux saat dibuka. Pengaturan ini hanya diperlukan untuk mengubah alamat API atau menambahkan API key.</p>
       <form id="settingsForm" class="settings-form">
         <label for="baseUrlInput">Alamat API</label>
         <input id="baseUrlInput" type="url" inputmode="url" placeholder="http://localhost:20128/v1" autocomplete="url" required />
@@ -122,7 +129,15 @@
           <button class="primary-button" id="saveSettingsButton" type="submit"><span>Simpan &amp; sambungkan</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg></button>
         </div>
       </form>
-      <div class="settings-help"><strong>Belum siap?</strong><span>Jalankan <code>omniroute</code> di Termux, tambahkan provider di dashboard, lalu salin API key dari menu Endpoints jika diminta.</span></div>
+        <div class="settings-help"><strong>Model otomatis.</strong><span>Aplikasi memakai model pertama yang dikembalikan oleh <code>/v1/models</code>. Jika tidak ada, aktifkan provider/model di dashboard OmniRoute.</span></div>
+        <div class="termux-help">
+          <p>Browser boleh membuka Termux, tetapi tidak boleh menjalankan perintah shell langsung. Buka Termux, tempel perintah ini, lalu tekan Enter:</p>
+          <code class="command-preview">OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest</code>
+          <div class="termux-actions">
+            <a class="secondary-button" href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.termux;S.browser_fallback_url=https%3A%2F%2Ftermux.dev%2Fen%2F;end">Buka Termux</a>
+            <button class="secondary-button" id="copyStartCommand" type="button">Salin perintah</button>
+          </div>
+        </div>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
