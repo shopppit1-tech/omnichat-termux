@@ -131,11 +131,18 @@
       </form>
         <div class="settings-help"><strong>Model otomatis.</strong><span>Aplikasi memakai model pertama yang dikembalikan oleh <code>/v1/models</code>. Jika tidak ada, aktifkan provider/model di dashboard OmniRoute.</span></div>
         <div class="termux-help">
-          <p>Browser boleh membuka Termux, tetapi tidak boleh menjalankan perintah shell langsung. Buka Termux, tempel perintah ini, lalu tekan Enter:</p>
-          <code class="command-preview">OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest</code>
+          <p>Setup OmniRoute di Termux. Tempel urutan ini jika belum memasang dependensi dan OmniRoute:</p>
+          <pre class="command-preview">pkg update &amp;&amp; pkg upgrade
+pkg install nodejs python build-essential git
+node --version
+OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest</pre>
+          <p>Gunakan Node.js versi 22.22.2 atau 24.x–26.x. Jika OmniRoute sudah terpasang, cukup jalankan baris terakhir. Perintah bind ke 127.0.0.1 agar server hanya dapat diakses dari HP ini.</p>
+          <p>Jika server OmniRoute sudah aktif, kembali ke Termux, tekan Ctrl+C, lalu jalankan perintah start aman agar tidak bentrok port.</p>
+          <p>Browser dapat membuka Termux, tetapi tidak dapat mengeksekusi perintah shell langsung. Tempelkan perintah di atas ke Termux dan tekan Enter.</p>
           <div class="termux-actions">
             <a class="secondary-button" href="intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.termux;S.browser_fallback_url=https%3A%2F%2Ftermux.dev%2Fen%2F;end">Buka Termux</a>
-            <button class="secondary-button" id="copyStartCommand" type="button">Salin perintah</button>
+            <button class="secondary-button" id="copySetupCommands" type="button">Salin setup lengkap</button>
+            <button class="secondary-button" id="copyStartCommand" type="button">Salin perintah mulai</button>
           </div>
         </div>
     </dialog>

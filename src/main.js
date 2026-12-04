@@ -6,6 +6,12 @@ const STORAGE = {
 };
 const DEFAULT_URL = 'http://localhost:20128/v1';
 const START_COMMAND = 'OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest';
+const SETUP_COMMAND = [
+  'pkg update && pkg upgrade',
+  'pkg install nodejs python build-essential git',
+  'node --version',
+  START_COMMAND,
+].join('\n');
 const $ = (selector) => document.querySelector(selector);
 const ui = {
   history: $('#chatHistory'),
@@ -20,6 +26,7 @@ const ui = {
   send: $('#sendButton'),
   modelStatus: $('#modelStatus'),
   copyStartCommand: $('#copyStartCommand'),
+  copySetupCommands: $('#copySetupCommands'),
   dialog: $('#settingsDialog'),
   settingsForm: $('#settingsForm'),
   baseUrl: $('#baseUrlInput'),
@@ -439,6 +446,14 @@ ui.copyStartCommand.addEventListener('click', async () => {
     showToast('Perintah aman disalin. Tempelkan di Termux lalu tekan Enter.');
   } catch {
     showToast('Clipboard tidak tersedia. Salin perintah yang ditampilkan secara manual.');
+  }
+});
+ui.copySetupCommands.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(SETUP_COMMAND);
+    showToast('Urutan setup disalin. Tempel di Termux dan jawab prompt paket jika muncul.');
+  } catch {
+    showToast('Clipboard tidak tersedia. Salin urutan perintah yang ditampilkan secara manual.');
   }
 });
 $('#suggestions').addEventListener('click', (event) => {

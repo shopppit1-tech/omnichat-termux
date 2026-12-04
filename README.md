@@ -10,14 +10,16 @@ PWA menyimpan halaman, JavaScript, CSS, manifest, dan ikon agar tampilan dapat d
 
 ## Jalankan OmniRoute dengan aman di Termux
 
-OmniRoute dan Node.js harus terpasang terlebih dahulu. Di Termux, periksa versi Node dan jalankan server:
+Jika baru menyiapkan Termux, jalankan urutan berikut di aplikasi Termux. Paket build tools diperlukan untuk dependensi native. Versi Node.js yang didukung ialah `22.22.2` atau `24.x` sampai `26.x`:
 
 ```sh
+pkg update && pkg upgrade
+pkg install nodejs python build-essential git
 node --version
 OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest
 ```
 
-Perintah tersebut membatasi server ke perangkat itu sendiri. Ini cocok untuk PWA yang dibuka di HP yang sama. Dashboard dan API OmniRoute secara default tersedia di `http://localhost:20128` dan `http://localhost:20128/v1`. Tambahkan provider di dashboard. Jika autentikasi API aktif, buat key di menu **Endpoints**.
+Jika OmniRoute sudah terpasang, cukup jalankan baris terakhir. Perintah tersebut membatasi server ke perangkat itu sendiri. Ini cocok untuk PWA yang dibuka di HP yang sama. Dashboard dan API OmniRoute secara default tersedia di `http://localhost:20128` dan `http://localhost:20128/v1`. Tambahkan provider di dashboard. Jika autentikasi API aktif, buat key di menu **Endpoints**.
 
 Aplikasi memiliki tombol **Termux** untuk membuka aplikasi Termux. Tombol itu tidak dapat menjalankan perintah shell sendiri: PWA berjalan di browser dan tidak memiliki izin Android `RUN_COMMAND`. Di pengaturan OmniChat ada tombol **Salin perintah**. Setelah Termux terbuka, tempel perintah tersebut dan tekan Enter. Ketika kembali ke OmniChat, aplikasi akan mencoba tersambung lagi.
 

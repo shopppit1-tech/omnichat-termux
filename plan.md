@@ -8,7 +8,7 @@ Saat aplikasi dibuka, frontend mengambil `/models` secara otomatis dan menggunak
 
 PWA menggunakan manifest dan service worker milik aplikasi. Manifest, ikon, halaman utama, CSS, dan JavaScript dapat dipasang/dimuat kembali dari app shell offline. Service worker hanya melayani berkas app shell same-origin; request API OmniRoute tidak di-cache atau diintersepsi. Respons AI tetap membutuhkan server OmniRoute dan provider yang aktif.
 
-Tombol **Buka Termux** memakai Android Intent URI dari tindakan pengguna untuk membuka aplikasi Termux. PWA tidak dapat mengeksekusi shell atau menyalakan server secara langsung karena tidak memiliki izin Android `RUN_COMMAND`; tombol salin memberi perintah aman untuk ditempel manual. Saat PWA kembali foreground, koneksi dicoba lagi.
+Tombol **Buka Termux** memakai Android Intent URI dari tindakan pengguna untuk membuka aplikasi Termux. Panel Termux menampilkan dan dapat menyalin urutan lengkap `pkg update`, instalasi Node/build tools, cek versi Node, dan perintah start aman. PWA tidak dapat mengeksekusi shell atau menyalakan server secara langsung karena tidak memiliki izin Android `RUN_COMMAND`; pengguna menempel perintah secara manual. Saat PWA kembali foreground, koneksi dicoba lagi.
 
 ## Struktur proyek
 
