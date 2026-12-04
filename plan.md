@@ -6,22 +6,22 @@ OmniChat adalah aplikasi chat AI responsif berbahasa Indonesia yang terasa famil
 
 Saat aplikasi dibuka, frontend mengambil `/models` secara otomatis dan menggunakan model valid pertama yang dikembalikan; tidak ada kontrol pemilihan model. Percakapan dikirim ke `/chat/completions` dengan streaming dan disimpan hanya secara lokal. Pengguna tetap dapat mengubah URL API atau memasukkan API key melalui pengaturan. Jika koneksi terhalang browser, panduan menjelaskan CORS, jaringan lokal, dan keamanan host.
 
-PWA menggunakan manifest dan service worker milik aplikasi. Manifest, ikon, halaman utama, CSS, dan JavaScript dapat dipasang/dimuat kembali dari app shell offline. Service worker hanya melayani berkas app shell same-origin; request API OmniRoute tidak di-cache atau diintersepsi. Respons AI tetap membutuhkan server OmniRoute dan provider yang aktif.
+PWA menggunakan manifest dan service worker milik aplikasi. Saat online, app shell (HTML, CSS, JavaScript, manifest, favicon, dan ikon) memakai strategi network-first agar reload selalu mengambil versi terbaru; cache menjadi fallback offline. Service worker segera mengambil alih saat diperbarui, aplikasi mengecek pembaruan ketika dibuka/kembali foreground serta berkala saat terlihat, dan reload otomatis ketika controller baru aktif. Tombol **Muat ulang** juga memaksa pengecekan service worker lalu memuat halaman ulang. Service worker hanya melayani berkas app shell same-origin; request API OmniRoute tidak di-cache atau diintersepsi.
 
-Tombol **Buka Termux** memakai Android Intent URI dari tindakan pengguna untuk membuka aplikasi Termux. Panel Termux menampilkan dan dapat menyalin urutan lengkap `pkg update`, instalasi Node/build tools, cek versi Node, dan perintah start aman. PWA tidak dapat mengeksekusi shell atau menyalakan server secara langsung karena tidak memiliki izin Android `RUN_COMMAND`; pengguna menempel perintah secara manual. Saat PWA kembali foreground, koneksi dicoba lagi.
+Tombol **Buka Termux** memakai Android Intent URI dari tindakan pengguna untuk membuka aplikasi Termux. Panel Termux menampilkan dan dapat menyalin urutan lengkap `pkg update`, instalasi Node/build tools, cek versi Node, dan perintah start aman. PWA tidak dapat mengeksekusi shell atau menyalakan server secara langsung karena tidak memiliki izin Android `RUN_COMMAND`; pengguna menempel perintah secara manual. Saat PWA kembali foreground, koneksi dan pemeriksaan update dicoba lagi.
 
 ## Struktur proyek
 
 - `index.html`: kerangka aplikasi, metadata PWA, indikator status, dan tombol peluncur Termux.
-- `src/main.js`: navigasi, auto-connect, pemilihan model pertama, streaming, riwayat localStorage, clipboard, serta registrasi service worker.
+- `src/main.js`: navigasi, auto-connect, pemilihan model pertama, streaming, riwayat localStorage, clipboard, tombol refresh manual, serta pemeriksaan lifecycle service worker.
 - `src/styles.css`: sistem visual responsif desktop dan Android.
 - `public/manifest.webmanifest`: metadata PWA dan rujukan ikon dengan path relatif agar cocok di subpath GitHub Pages.
-- `public/service-worker.js`: precache app shell tanpa menyimpan request API.
+- `public/service-worker.js`: app shell network-first dengan fallback cache offline; request API tidak disentuh.
 - `public/icons/`: ikon PNG 192×192 dan 512×512 untuk instalasi PWA.
 - `public/`: juga memuat favicon SVG dan manifest rute.
 - `scripts/dev.mjs`: preview statis lokal, termasuk MIME type manifest.
 - `scripts/build.mjs`: salin berkas frontend menjadi `dist/` untuk GitHub Pages.
-- `.github/workflows/pages.yml`: build dan deploy otomatis ke GitHub Pages saat perubahan masuk ke `main`.
+- `.github/workflows/pages.yml`: validasi build; GitHub Pages menerbitkan branch `main` dari root repository.
 - `README.md`: instalasi PWA, cara menjalankan OmniRoute secara lokal, CORS, keamanan, privasi, dan referensi teknis.
 
 ## Desain

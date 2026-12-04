@@ -1,4 +1,4 @@
-const CACHE_NAME = 'omnichat-app-shell-v1';
+const CACHE_NAME = 'omnichat-app-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -34,10 +34,18 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Only known same-origin app-shell files are intercepted. Termux/API requests are never cached.
+  // Only the exact known same-origin app shell is refreshed/cached. API requests are never intercepted.
   if (url.origin !== self.location.origin || !SHELL_URLS.has(url.href)) return;
 
-  event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request)),
-  );
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`App shell request failed: ${response.status}`);
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(request, response.clone());
+      return response;
+    } catch {
+      return (await caches.match(request)) || Response.error();
+    }
+  })());
 });

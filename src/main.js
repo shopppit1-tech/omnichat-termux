@@ -35,6 +35,7 @@ const ui = {
   settingsError: $('#settingsError'),
   connect: $('#saveSettingsButton'),
   test: $('#testConnectionButton'),
+  refreshApp: $('#refreshApp'),
   toast: $('#toast'),
 };
 
@@ -58,6 +59,89 @@ let models = [];
 let selectedModel = '';
 let controller = null;
 let toastTimer = 0;
+const APP_VERSION_KEY = 'omnichat.appVersion.v1';
+const APP_DRAFT_KEY = 'omnichat.pendingDraft.v1';
+const APP_UPDATE_PROBES = ['./index.html', './src/main.js', './src/styles.css', './manifest.webmanifest', './service-worker.js'];
+let appUpdateCheckInProgress = false;
+let appReloadPending = false;
+let appReloadStarted = false;
+let serviceWorkerRegistration = null;
+let pageWasControlled = Boolean('serviceWorker' in navigator && navigator.serviceWorker.controller);
+
+function saveDraftBeforeReload() {
+  try {
+    if (ui.input.value) sessionStorage.setItem(APP_DRAFT_KEY, ui.input.value);
+    else sessionStorage.removeItem(APP_DRAFT_KEY);
+  } catch {}
+}
+function requestAppReload() {
+  if (controller) {
+    if (!appReloadPending) showToast('Pembaruan siap. OmniChat akan dimuat ulang setelah balasan selesai.');
+    appReloadPending = true;
+    return;
+  }
+  if (appReloadStarted) return;
+  appReloadStarted = true;
+  saveDraftBeforeReload();
+  window.location.reload();
+}
+async function checkPublishedAppUpdate() {
+  if (appUpdateCheckInProgress || !navigator.onLine || document.visibilityState !== 'visible') return;
+  appUpdateCheckInProgress = true;
+  try {
+    const versionParts = await Promise.all(APP_UPDATE_PROBES.map(async (path, index) => {
+      const probe = new URL(path, window.location.href);
+      probe.searchParams.set('__omnichat_update_check', `${Date.now()}-${index}`);
+      const response = await fetch(probe, { method: 'HEAD', cache: 'no-store' });
+      if (!response.ok) return '';
+      const etag = response.headers.get('etag') || '';
+      const modified = response.headers.get('last-modified') || '';
+      return etag || modified ? `${path}:${etag}:${modified}` : '';
+    }));
+    if (versionParts.some((part) => !part)) return;
+    const latestVersion = versionParts.join('|');
+    let previousVersion = '';
+    try { previousVersion = localStorage.getItem(APP_VERSION_KEY) || ''; } catch {}
+    try { localStorage.setItem(APP_VERSION_KEY, latestVersion); } catch {}
+    if (previousVersion && previousVersion !== latestVersion) requestAppReload();
+  } catch {
+    // Offline or a temporary HEAD failure: keep using the cached app shell.
+  } finally {
+    appUpdateCheckInProgress = false;
+  }
+}
+function checkForAppUpdates() {
+  if (document.visibilityState !== 'visible') return;
+  serviceWorkerRegistration?.update().catch(() => {});
+  checkPublishedAppUpdate();
+}
+function setupAppUpdates() {
+  window.addEventListener('focus', checkForAppUpdates);
+  window.addEventListener('online', checkForAppUpdates);
+  document.addEventListener('visibilitychange', checkForAppUpdates);
+  window.setInterval(checkForAppUpdates, 60_000);
+
+  if (!('serviceWorker' in navigator)) {
+    checkPublishedAppUpdate();
+    return;
+  }
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!pageWasControlled) {
+      pageWasControlled = true;
+      return;
+    }
+    requestAppReload();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        serviceWorkerRegistration = registration;
+        checkForAppUpdates();
+      })
+      .catch(() => checkPublishedAppUpdate());
+  }, { once: true });
+}
 
 function currentChat() { return chats.find((chat) => chat.id === activeChatId) ?? null; }
 function saveChats() {
@@ -420,6 +504,10 @@ async function submitMessage(event) {
     setBusy(false);
     render();
     ui.input.focus();
+    if (appReloadPending) {
+      appReloadPending = false;
+      requestAppReload();
+    }
   }
 }
 function resizeInput() {
@@ -456,6 +544,15 @@ ui.copySetupCommands.addEventListener('click', async () => {
     showToast('Clipboard tidak tersedia. Salin urutan perintah yang ditampilkan secara manual.');
   }
 });
+ui.refreshApp.addEventListener('click', async () => {
+  ui.refreshApp.disabled = true;
+  showToast('Memeriksa pembaruan…');
+  try {
+    const registration = serviceWorkerRegistration || await navigator.serviceWorker?.getRegistration();
+    await registration?.update();
+  } catch {}
+  requestAppReload();
+});
 $('#suggestions').addEventListener('click', (event) => {
   const button = event.target.closest('[data-prompt]');
   if (!button) return;
@@ -472,11 +569,15 @@ document.addEventListener('keydown', (event) => {
 });
 
 ui.baseUrl.value = settings.baseUrl || DEFAULT_URL;
+try {
+  const pendingDraft = sessionStorage.getItem(APP_DRAFT_KEY);
+  if (pendingDraft) {
+    ui.input.value = pendingDraft;
+    sessionStorage.removeItem(APP_DRAFT_KEY);
+    resizeInput();
+  }
+} catch {}
 render();
 setConnection('connecting', 'Menyambungkan…');
 fetchModels({ showError: false });
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-  }, { once: true });
-}
+setupAppUpdates();

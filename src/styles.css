@@ -75,6 +75,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 13px; }
 .model-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 215px; padding: 7px 10px; border: 1px solid #e2e7e1; border-radius: 10px; background: rgba(255,255,255,.65); }
 .model-status { min-width: 0; overflow: hidden; color: #69746a; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.app-refresh:hover { color: var(--accent); }
 .termux-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 35px; padding: 0 10px; border: 1px solid #e2e7e1; border-radius: 10px; background: rgba(255,255,255,.65); color: #617062; font-size: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s; }
 .termux-button:hover { border-color: #cbd7cc; background: #fff; }
 .termux-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -194,6 +195,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
   .topbar-actions { gap: 6px; }
   .model-wrap { gap: 6px; padding: 6px 8px; max-width: 145px; }
   .model-status { font-size: 9px; }
+  .app-refresh { width: 33px; height: 33px; }
   .termux-button { height: 33px; gap: 5px; padding: 0 8px; }
   .top-settings { width: 33px; height: 33px; }
   .welcome { justify-content: center; padding: 16px 22px 15px; }
@@ -217,10 +219,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
   .dialog-close-row { margin: -12px -8px 12px 0; }
 }
 @media (max-width: 390px) {
-  .model-wrap { max-width: 96px; }
+  .topbar { padding-left: 9px; padding-right: 9px; }
+  .topbar-actions { gap: 4px; }
+  .model-wrap { max-width: 82px; }
+  .app-refresh, .top-settings { width: 30px; height: 30px; }
   .termux-button { gap: 4px; padding: 0 6px; font-size: 9px; }
   .welcome { padding-left: 19px; padding-right: 19px; }
   .welcome h1 { font-size: 34px; }
   .settings-buttons { flex-direction: column-reverse; }
   .settings-buttons button { width: 100%; }
+}
+@media (max-width: 350px) {
+  .mobile-brand { display: none; }
+  .model-wrap { width: 24px; min-width: 24px; justify-content: center; padding: 7px; }
+  .model-status { display: none; }
 }

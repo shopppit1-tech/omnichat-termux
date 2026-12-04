@@ -6,7 +6,7 @@ Antarmuka chat AI statis untuk OmniRoute di Termux. Aplikasi ini benar-benar mem
 
 Buka [OmniChat di GitHub Pages](https://shopppit1-tech.github.io/omnichat-termux/) lewat Chrome Android. Buka menu tiga titik Chrome, lalu pilih **Install app** atau **Tambahkan ke layar utama**. Setelah terpasang, buka OmniChat dari ikon di layar utama.
 
-PWA menyimpan halaman, JavaScript, CSS, manifest, dan ikon agar tampilan dapat dibuka kembali saat offline. Permintaan API OmniRoute tidak pernah masuk cache; untuk mengirim pesan, server dan provider AI tetap harus aktif.
+Saat online, app shell mengambil HTML, JavaScript, CSS, manifest, dan ikon versi terbaru ketika dimuat ulang; cache lokal hanya menjadi fallback offline. PWA memeriksa pembaruan saat dibuka/dikembalikan ke foreground dan berkala saat aktif, lalu memuat ulang setelah service worker baru mengambil alih. Gunakan tombol **Muat ulang** di header bila ingin memaksa cek dan reload sekarang. Permintaan API OmniRoute tidak pernah masuk cache; untuk mengirim pesan, server dan provider AI tetap harus aktif.
 
 ## Jalankan OmniRoute dengan aman di Termux
 
