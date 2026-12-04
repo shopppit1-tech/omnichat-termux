@@ -13,8 +13,8 @@ PWA menyimpan halaman, JavaScript, CSS, manifest, dan ikon agar tampilan dapat d
 Jika baru menyiapkan Termux, jalankan urutan berikut di aplikasi Termux. Paket build tools diperlukan untuk dependensi native. Versi Node.js yang didukung ialah `22.22.2` atau `24.x` sampai `26.x`:
 
 ```sh
-pkg update && pkg upgrade
-pkg install nodejs python build-essential git
+pkg update && pkg upgrade -y
+pkg install -y nodejs python build-essential git
 node --version
 OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest
 ```

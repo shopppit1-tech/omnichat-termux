@@ -132,8 +132,8 @@
         <div class="settings-help"><strong>Model otomatis.</strong><span>Aplikasi memakai model pertama yang dikembalikan oleh <code>/v1/models</code>. Jika tidak ada, aktifkan provider/model di dashboard OmniRoute.</span></div>
         <div class="termux-help">
           <p>Setup OmniRoute di Termux. Tempel urutan ini jika belum memasang dependensi dan OmniRoute:</p>
-          <pre class="command-preview">pkg update &amp;&amp; pkg upgrade
-pkg install nodejs python build-essential git
+          <pre class="command-preview">pkg update &amp;&amp; pkg upgrade -y
+pkg install -y nodejs python build-essential git
 node --version
 OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest</pre>
           <p>Gunakan Node.js versi 22.22.2 atau 24.x–26.x. Jika OmniRoute sudah terpasang, cukup jalankan baris terakhir. Perintah bind ke 127.0.0.1 agar server hanya dapat diakses dari HP ini.</p>

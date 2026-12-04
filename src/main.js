@@ -7,8 +7,8 @@ const STORAGE = {
 const DEFAULT_URL = 'http://localhost:20128/v1';
 const START_COMMAND = 'OMNIROUTE_SERVER_HOST=127.0.0.1 npx -y omniroute@latest';
 const SETUP_COMMAND = [
-  'pkg update && pkg upgrade',
-  'pkg install nodejs python build-essential git',
+  'pkg update && pkg upgrade -y',
+  'pkg install -y nodejs python build-essential git',
   'node --version',
   START_COMMAND,
 ].join('\n');
