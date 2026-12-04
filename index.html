@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f8f6" />
+    <meta name="description" content="Antarmuka chat ringan untuk OmniRoute yang berjalan di Termux." />
+    <title>OmniChat — Chat AI pribadi</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <button class="drawer-scrim" id="drawerScrim" aria-label="Tutup menu"></button>
+      <aside class="sidebar" id="sidebar" aria-label="Navigasi percakapan">
+        <div class="sidebar-top">
+          <a class="brand" href="./" aria-label="OmniChat beranda">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>omni<span class="brand-light">chat</span></span>
+          </a>
+          <button class="icon-button sidebar-collapse" id="closeSidebar" title="Tutup menu" aria-label="Tutup menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" /></svg>
+          </button>
+        </div>
+
+        <button class="new-chat-button" id="newChatButton">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <span>Percakapan baru</span>
+          <span class="shortcut">⌘ K</span>
+        </button>
+
+        <div class="history-label">TERBARU</div>
+        <nav class="chat-history" id="chatHistory" aria-label="Riwayat chat"></nav>
+
+        <div class="sidebar-bottom">
+          <div class="connection-card" id="connectionCard">
+            <span class="status-dot" id="sidebarStatusDot"></span>
+            <div class="connection-copy">
+              <strong id="sidebarStatusText">Belum tersambung</strong>
+              <span>Server OmniRoute</span>
+            </div>
+            <button class="icon-button small-icon" id="sidebarSettings" title="Pengaturan koneksi" aria-label="Pengaturan koneksi">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+            </button>
+          </div>
+          <p class="privacy-note">Riwayat dan preferensi tersimpan di browser ini.</p>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="icon-button mobile-menu" id="openSidebar" title="Buka riwayat" aria-label="Buka riwayat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" /></svg>
+          </button>
+          <div class="mobile-brand">omni<span>chat</span></div>
+          <div class="topbar-title" id="conversationTitle">Chat baru</div>
+          <div class="topbar-actions">
+            <div class="model-wrap">
+              <span class="model-caption">MODEL</span>
+              <input id="modelInput" class="model-input" list="modelOptions" placeholder="Pilih model" autocomplete="off" aria-label="Pilih model" />
+              <datalist id="modelOptions"></datalist>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
+            </div>
+            <button class="icon-button top-settings" id="topSettings" title="Pengaturan koneksi" aria-label="Pengaturan koneksi">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19.4 15a1.8 1.8 0 0 0 .9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0-.9-3l-.1-.1a1.8 1.8 0 1 0-2.5-2.5l-.1.1a1.8 1.8 0 0 1-3-.9v-.2a1.8 1.8 0 1 0-3.6 0V4a1.8 1.8 0 0 1-3 .9l-.1-.1a1.8 1.8 0 1 0-2.5 2.5l.1.1a1.8 1.8 0 0 1-.9 3h-.2a1.8 1.8 0 1 0 0 3.6h.2a1.8 1.8 0 0 1 .9 3l-.1.1a1.8 1.8 0 1 0 2.5 2.5l.1-.1a1.8 1.8 0 0 1 3 .9v.2a1.8 1.8 0 1 0 3.6 0v-.2a1.8 1.8 0 0 1 3-.9l.1.1a1.8 1.8 0 1 0 2.5-2.5Z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="conversation-area" id="conversationArea" aria-live="polite">
+          <div class="welcome" id="welcomePanel">
+            <div class="welcome-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p class="eyebrow">RUANG CHAT ANDA</p>
+            <h1>Apa yang ingin<br class="mobile-break" /> Anda bahas?</h1>
+            <p class="welcome-subtitle">Hubungkan OmniRoute di Termux, lalu mulai percakapan dengan model pilihan Anda.</p>
+            <div class="suggestions" id="suggestions">
+              <button class="suggestion" data-prompt="Jelaskan topik ini dengan bahasa sederhana."><span class="suggestion-icon">✳</span><span>Jelaskan dengan sederhana</span><span class="suggestion-arrow">↗</span></button>
+              <button class="suggestion" data-prompt="Bantu saya membuat rencana langkah demi langkah."><span class="suggestion-icon">↗</span><span>Buat rencana langkah demi langkah</span><span class="suggestion-arrow">↗</span></button>
+              <button class="suggestion" data-prompt="Bantu saya mencari ide kreatif untuk proyek baru."><span class="suggestion-icon">◇</span><span>Cari ide untuk proyek baru</span><span class="suggestion-arrow">↗</span></button>
+            </div>
+          </div>
+          <div class="messages" id="messages" hidden></div>
+        </section>
+
+        <div class="composer-zone">
+          <form class="composer" id="composerForm">
+            <textarea id="messageInput" rows="1" placeholder="Tulis pesan..." aria-label="Tulis pesan" maxlength="30000"></textarea>
+            <div class="composer-bottom">
+              <div class="composer-hint"><span class="status-dot" id="composerStatusDot"></span><span id="composerStatusText">Sambungkan OmniRoute untuk mulai</span></div>
+              <div class="composer-actions">
+                <span class="keyboard-hint">Enter untuk kirim</span>
+                <button class="send-button" id="sendButton" type="submit" aria-label="Kirim pesan" title="Kirim pesan">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+                </button>
+              </div>
+            </div>
+          </form>
+          <p class="disclaimer">Balasan AI bisa keliru. Periksa kembali informasi penting.</p>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+      <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="Tutup pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></form>
+      <div class="settings-heading">
+        <span class="settings-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <div><p class="eyebrow">KONEKSI LOKAL</p><h2 id="settingsTitle">Pengaturan OmniRoute</h2></div>
+      </div>
+      <p class="settings-intro">Sambungkan aplikasi ini ke server OmniRoute yang berjalan di Termux. Koneksi berlangsung langsung dari browser ke HP Anda.</p>
+      <form id="settingsForm" class="settings-form">
+        <label for="baseUrlInput">Alamat API</label>
+        <input id="baseUrlInput" type="url" inputmode="url" placeholder="http://localhost:20128/v1" autocomplete="url" required />
+        <span class="field-hint">Di HP yang sama gunakan <code>http://localhost:20128/v1</code>.</span>
+        <label for="apiKeyInput">API key OmniRoute <span class="optional-label">opsional jika server tidak mewajibkannya</span></label>
+        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Tempel API key endpoint OmniRoute" />
+        <label class="remember-row"><input id="rememberKey" type="checkbox" /><span>Ingat API key di browser ini</span></label>
+        <p class="security-note">Kunci tidak dikirim ke GitHub Pages atau disimpan di server. Jika memilih untuk mengingatnya, kunci tersimpan lokal di browser perangkat ini. Jangan simpan di perangkat bersama.</p>
+        <div class="settings-error" id="settingsError" role="status" hidden></div>
+        <div class="settings-buttons">
+          <button class="secondary-button" id="testConnectionButton" type="button">Tes koneksi</button>
+          <button class="primary-button" id="saveSettingsButton" type="submit"><span>Simpan &amp; sambungkan</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg></button>
+        </div>
+      </form>
+      <div class="settings-help"><strong>Belum siap?</strong><span>Jalankan <code>omniroute</code> di Termux, tambahkan provider di dashboard, lalu salin API key dari menu Endpoints jika diminta.</span></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
