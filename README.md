@@ -43,7 +43,7 @@ Riwayat percakapan dan preferensi tersimpan di `localStorage` browser pada peran
 
 ## Build dan publikasi
 
-Workflow `.github/workflows/pages.yml` membangun folder `dist/` dan deploy otomatis saat perubahan didorong ke `main`. Di pengaturan repository, pilih **Settings → Pages → Source: GitHub Actions**. Build lokal: `npm run build`; preview: `npm run dev`.
+GitHub Pages saat ini menerbitkan branch `main` dari folder root repository. Karena itu `manifest.webmanifest`, `service-worker.js`, `favicon.svg`, dan `icons/` juga tersedia di root, selain sumber aset di `public/`; pertahankan salinannya tetap sama saat mengubah aset PWA. GitHub menerbitkan perubahan root setelah push ke `main`. Workflow `.github/workflows/pages.yml` memeriksa bahwa build `dist/` berhasil. Build lokal: `npm run build`; preview: `npm run dev`.
 
 ## Sumber teknis
 
